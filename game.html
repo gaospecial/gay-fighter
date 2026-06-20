@@ -876,8 +876,10 @@ function meleeKiss(player, other) {
   player.attackCooldown = 25;
   player.meleeActive = 10;
 
-  const dist = Math.abs(player.cx - other.cx);
-  if (dist < 70 && Math.sign(other.cx - player.cx) === player.facing) {
+  const dx = other.cx - player.cx;
+  const dy = other.cy - player.cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist < 70 && Math.sign(dx) === player.facing) {
     other.takeDamage(15, player.cx);
     player.special = Math.min(player.maxSpecial, player.special + 15);
     spawnKissParticles(other.cx, other.cy, '#ff1493', 8);
@@ -1118,6 +1120,10 @@ function showWinner(winner) {
 // Main game loop
 function gameLoop() {
   requestAnimationFrame(gameLoop);
+  try { _gameLoopFrame(); } catch(e) { console.error('gameLoop error:', e); }
+}
+
+function _gameLoopFrame() {
 
   if (!gameStarted) {
     drawBackground();
@@ -1183,7 +1189,15 @@ document.getElementById('restartBtn').addEventListener('click', () => {
 
 // Init and start
 initGame();
-gameLoop();
+
+// Wrap gameLoop in try-catch so event listeners always register
+try {
+  gameLoop();
+} catch (e) {
+  console.error('gameLoop initial error:', e);
+  // Retry on next frame
+  requestAnimationFrame(gameLoop);
+}
 </script>
 </body>
 </html>
